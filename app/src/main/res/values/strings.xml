@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UB Bazar</string>
+
+    <!-- Navigation -->
+    <string name="tab_home">হোম</string>
+    <string name="tab_list">বাজারের তালিকা</string>
+    <string name="tab_family">পরিবার</string>
+    <string name="tab_history">ইতিহাস</string>
+
+    <!-- Home -->
+    <string name="greeting_morning">সুপ্রভাত</string>
+    <string name="greeting_noon">শুভ দুপুর</string>
+    <string name="greeting_evening">শুভ সন্ধ্যা</string>
+    <string name="greeting_night">শুভ রাত্রি</string>
+    <string name="status_title">আজকের বাজার</string>
+    <string name="status_empty">তালিকায় এখনও কিছু নেই। প্রথম আইটেম যোগ করুন।</string>
+    <string name="status_progress">%1$s টির মধ্যে %2$s টি কেনা হয়েছে</string>
+    <string name="status_done">সব কেনা হয়ে গেছে!</string>
+    <string name="stat_total">মোট আইটেম</string>
+    <string name="stat_purchased">কেনা হয়েছে</string>
+    <string name="stat_remaining">বাকি আছে</string>
+    <string name="stat_estimated">আনুমানিক খরচ</string>
+    <string name="money_budget">নির্ধারিত বাজেট</string>
+    <string name="money_budget_none">বাজেট ঠিক করা হয়নি</string>
+    <string name="money_spent">কেনাকাটার খরচ</string>
+    <string name="money_left">বাকি বাজেট</string>
+    <string name="money_over">বাজেট অতিক্রম</string>
+    <string name="money_provisional">কিছু আইটেমের আসল দাম দেওয়া হয়নি; সেগুলোর আনুমানিক দাম ধরা হয়েছে।</string>
+
+    <!-- Actions -->
+    <string name="action_start_shopping">কেনাকাটা শুরু করুন</string>
+    <string name="action_add_item">আইটেম যোগ করুন</string>
+    <string name="action_edit_budget">বাজেট ঠিক করুন</string>
+    <string name="action_save">সংরক্ষণ</string>
+    <string name="action_cancel">বাতিল</string>
+    <string name="action_delete">মুছে ফেলুন</string>
+    <string name="action_finish">কেনাকাটা শেষ করুন</string>
+    <string name="finish_confirm_title">কেনাকাটা শেষ করবেন?</string>
+    <string name="finish_confirm_body">এই তালিকা সংরক্ষিত হবে এবং একটি নতুন খালি তালিকা শুরু হবে।</string>
+    <string name="finish_confirm_yes">হ্যাঁ, শেষ করুন</string>
+
+    <string name="last_title">শেষ বাজার</string>
+    <string name="last_summary">%1$s টি আইটেম কেনা হয়েছে, মোট খরচ %2$s</string>
+    <string name="last_not_bought">%1$s টি আইটেম কেনা হয়নি</string>
+
+    <!-- Shopping list -->
+    <string name="list_title">বাজারের তালিকা</string>
+    <string name="sort_label">সাজান:</string>
+    <string name="sort_category">ক্যাটাগরি</string>
+    <string name="sort_name">নাম</string>
+    <string name="sort_price">দাম</string>
+    <string name="list_all_items">সব আইটেম</string>
+    <string name="list_search_hint">আইটেম খুঁজুন</string>
+    <string name="list_purchased_header">কেনা হয়েছে (%1$s)</string>
+    <string name="list_empty_title">তালিকা খালি</string>
+    <string name="list_empty_body">নিচের বোতাম চেপে আপনার প্রথম আইটেম যোগ করুন।</string>
+    <string name="list_no_results">কোনো আইটেম পাওয়া যায়নি।</string>
+    <string name="list_summary_bought">কেনা %1$s/%2$s</string>
+    <string name="item_provisional">(আনুমানিক)</string>
+    <string name="item_price_per">প্রতি %1$s %2$s</string>
+    <string name="cd_toggle_purchased">কেনা হয়েছে হিসেবে চিহ্নিত করুন</string>
+
+    <!-- Item editor -->
+    <string name="editor_title_new">নতুন আইটেম</string>
+    <string name="editor_title_edit">আইটেম পরিবর্তন</string>
+    <string name="editor_name">পণ্যের নাম</string>
+    <string name="editor_category">ক্যাটাগরি</string>
+    <string name="editor_category_custom">অন্য ক্যাটাগরি (নিজে লিখুন)</string>
+    <string name="editor_quantity">পরিমাণ</string>
+    <string name="editor_quantity_custom">নিজের পরিমাণ লিখুন</string>
+    <string name="editor_poya_note">১ পোয়া = ২৫০ গ্রাম (০.২৫ কেজি) ধরা হয়েছে</string>
+    <string name="editor_unit">একক</string>
+    <string name="editor_unit_custom">অন্য একক (নিজে লিখুন)</string>
+    <string name="editor_est_price">আনুমানিক দাম (প্রতি একক, ৳)</string>
+    <string name="editor_actual_price">আসল দাম (প্রতি একক, ৳)</string>
+    <string name="editor_total_preview">মোট: %1$s</string>
+    <string name="err_name">পণ্যের নাম লিখুন।</string>
+    <string name="err_quantity">পরিমাণ সঠিক নয়।</string>
+    <string name="err_price">দাম সঠিক নয়।</string>
+
+    <!-- Budget dialog -->
+    <string name="budget_dialog_title">বাজেট ঠিক করুন</string>
+    <string name="budget_dialog_hint">বাজেট (৳)</string>
+    <string name="budget_dialog_note">খালি রাখলে বাজেট বন্ধ থাকবে।</string>
+
+    <!-- Coming-soon screens -->
+    <string name="family_title">পরিবার</string>
+    <string name="family_body">পরিবারের সঙ্গে চ্যাট ও বাজারের অনুরোধ শীঘ্রই আসছে।</string>
+    <string name="history_title">ইতিহাস</string>
+    <string name="history_body">শেষ করা বাজারের তালিকা এখানে দেখা যাবে। শীঘ্রই আসছে।</string>
+</resources>
