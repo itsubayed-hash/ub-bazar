@@ -36,7 +36,8 @@ import com.ub.bazar.R
 import com.ub.bazar.data.ShoppingItemEntity
 import com.ub.bazar.domain.Categories
 import com.ub.bazar.domain.Money
-import com.ub.bazar.domain.QuantityPresets
+import com.ub.bazar.data.AppSettings
+import com.ub.bazar.domain.quantityPresets
 import com.ub.bazar.domain.Units
 import com.ub.bazar.domain.formatQuantity
 
@@ -44,6 +45,7 @@ import com.ub.bazar.domain.formatQuantity
 @Composable
 fun ItemEditorDialog(
     existing: ShoppingItemEntity?,
+    settings: AppSettings,
     onSave: (ItemDraft) -> Unit,
     onDelete: (() -> Unit)?,
     onDismiss: () -> Unit
@@ -58,9 +60,9 @@ fun ItemEditorDialog(
     var quantityText by rememberSaveable {
         mutableStateOf(existing?.let { Money.plainQuantity(it.quantityMilli) } ?: "1")
     }
-    var unit by rememberSaveable { mutableStateOf(existing?.unit?.takeIf { it in Units.all } ?: Units.KG) }
+    var unit by rememberSaveable { mutableStateOf(existing?.unit?.takeIf { it in settings.allUnits } ?: settings.defaultUnit) }
     var customUnit by rememberSaveable {
-        mutableStateOf(existing?.unit?.takeIf { it !in Units.all } ?: "")
+        mutableStateOf(existing?.unit?.takeIf { it !in settings.allUnits } ?: "")
     }
     var estText by rememberSaveable {
         mutableStateOf(existing?.estUnitPricePoisha?.takeIf { it > 0 }?.let { Money.plainTaka(it) } ?: "")
@@ -125,7 +127,7 @@ fun ItemEditorDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    QuantityPresets.forEach { preset ->
+                    quantityPresets(settings.poyaMilli).forEach { preset ->
                         FilterChip(
                             selected = customUnit.isBlank() && unit == preset.unit && parsedQuantity == preset.milli,
                             onClick = {
@@ -135,7 +137,7 @@ fun ItemEditorDialog(
                                 errorRes = null
                             },
                             label = {
-                                Text(formatQuantity(preset.milli, preset.unit), style = MaterialTheme.typography.bodyMedium)
+                                Text(formatQuantity(preset.milli, preset.unit, settings.poyaMilli), style = MaterialTheme.typography.bodyMedium)
                             }
                         )
                     }
@@ -146,7 +148,7 @@ fun ItemEditorDialog(
                     label = { Text(stringResource(R.string.editor_quantity_custom)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    supportingText = { Text(stringResource(R.string.editor_poya_note)) },
+                    supportingText = { Text(stringResource(R.string.editor_poya_note, settings.poyaGrams.toBn())) },
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -155,7 +157,7 @@ fun ItemEditorDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Units.all.forEach { option ->
+                    settings.allUnits.forEach { option ->
                         FilterChip(
                             selected = customUnit.isBlank() && unit == option,
                             onClick = { unit = option; customUnit = "" },

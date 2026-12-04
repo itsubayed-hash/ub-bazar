@@ -1,5 +1,6 @@
 package com.ub.bazar.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -74,5 +75,80 @@ fun BigButton(
         Button(onClick = onClick, modifier = buttonModifier, shape = RoundedCornerShape(16.dp)) { content() }
     } else {
         OutlinedButton(onClick = onClick, modifier = buttonModifier, shape = RoundedCornerShape(16.dp)) { content() }
+    }
+}
+
+// ---------------------------------------------------------------- shared helpers
+
+/** Shows one-off events from a ViewModel in a snackbar. */
+@Composable
+fun CollectEvents(
+    events: kotlinx.coroutines.flow.Flow<UiEvent>,
+    host: androidx.compose.material3.SnackbarHostState,
+    onUndo: (String) -> Unit = {},
+    onTell: (String) -> Unit = {}
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(events) {
+        events.collect { e ->
+            when (e) {
+                is UiEvent.Message -> host.showSnackbar(if (e.arg != null) context.getString(e.res, e.arg) else context.getString(e.res))
+                is UiEvent.Undo -> {
+                    val r = host.showSnackbar(
+                        message = context.getString(com.ub.bazar.R.string.msg_bought, e.name),
+                        actionLabel = context.getString(com.ub.bazar.R.string.action_undo),
+                        duration = androidx.compose.material3.SnackbarDuration.Short
+                    )
+                    if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) onUndo(e.itemId)
+                }
+                is UiEvent.TellRequester -> {
+                    val r = host.showSnackbar(
+                        message = context.getString(com.ub.bazar.R.string.msg_request_bought, e.product),
+                        actionLabel = context.getString(com.ub.bazar.R.string.action_tell),
+                        duration = androidx.compose.material3.SnackbarDuration.Long
+                    )
+                    if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) onTell(e.requestId)
+                }
+            }
+        }
+    }
+}
+
+/** Header with a back arrow, used on every screen that is not one of the four tabs. */
+@Composable
+fun ScreenHeader(title: String, onBack: () -> Unit) {
+    androidx.compose.foundation.layout.Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+    ) {
+        androidx.compose.material3.IconButton(onClick = onBack, modifier = Modifier.size(56.dp)) {
+            Icon(
+                androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = androidx.compose.ui.res.stringResource(com.ub.bazar.R.string.cd_back)
+            )
+        }
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp))
+    }
+}
+
+@Composable
+fun SectionTitle(text: String) {
+    Text(
+        text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary,
+        modifier = Modifier.padding(top = 12.dp, start = 4.dp)
+    )
+}
+
+/** A tappable settings row: title, optional value on the right. */
+@Composable
+fun SettingRow(title: String, value: String? = null, onClick: () -> Unit) {
+    androidx.compose.foundation.layout.Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween
+    ) {
+        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
+        if (value != null) Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

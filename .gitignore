@@ -11,3 +11,9 @@ captures/
 *.keystore
 *.jks
 google-services.json
+node_modules/
+.wrangler/
+.dev.vars
+*.pem
+service-account*.json
+*-adminsdk-*.json

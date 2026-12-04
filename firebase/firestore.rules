@@ -1,0 +1,96 @@
+rules_version = '2';
+
+// UB Bazar Family Connect. Deploy with:  firebase deploy --only firestore:rules
+// Nothing is readable without being signed in AND being a member of that exact group.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function groupPath(gid) {
+      return /databases/$(database)/documents/groups/$(gid);
+    }
+    function isMember(gid) {
+      return signedIn() && exists(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid));
+    }
+    function isOwner(gid) {
+      return signedIn() && get(groupPath(gid)).data.ownerUid == request.auth.uid;
+    }
+    function shortText(v, max) {
+      return v is string && v.size() > 0 && v.size() <= max;
+    }
+
+    // invite code -> group. A code can be read only if you already know it; it cannot be listed.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && code.matches('^[A-HJKMNP-Z2-9]{8}$')
+        && request.resource.data.keys().hasOnly(['groupId', 'expiresAt'])
+        && isOwner(request.resource.data.groupId);
+      allow update: if false;
+      allow delete: if signedIn() && isOwner(resource.data.groupId);
+    }
+
+    match /groups/{gid} {
+      allow get: if isMember(gid);
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && shortText(request.resource.data.name, 40);
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /members/{uid} {
+        allow read: if isMember(gid);
+        // The owner adds themself right after creating the group; everyone else needs a valid, unexpired invite.
+        allow create: if signedIn() && request.auth.uid == uid
+          && shortText(request.resource.data.name, 30)
+          && (
+            (isOwner(gid) && request.resource.data.role == 'OWNER')
+            || (request.resource.data.role == 'MEMBER'
+                && request.resource.data.inviteCode is string
+                && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.groupId == gid
+                && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.expiresAt > request.time.toMillis())
+          );
+        allow update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && shortText(request.resource.data.name, 30);
+        allow delete: if signedIn() && (request.auth.uid == uid || isOwner(gid));
+      }
+
+      match /messages/{mid} {
+        allow read: if isMember(gid);
+        allow create: if isMember(gid)
+          && request.resource.data.senderUid == request.auth.uid
+          && shortText(request.resource.data.text, 1000)
+          && shortText(request.resource.data.senderName, 30)
+          && request.resource.data.ts == request.time;
+        allow update, delete: if false;
+      }
+
+      match /requests/{rid} {
+        allow read: if isMember(gid);
+        allow create: if isMember(gid)
+          && request.resource.data.requesterUid == request.auth.uid
+          && shortText(request.resource.data.productName, 60)
+          && request.resource.data.status == 'REQUESTED'
+          && request.resource.data.ts == request.time;
+        // Any member may move the status; nothing else about the request can change.
+        allow update: if isMember(gid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'ts'])
+          && request.resource.data.status in ['REQUESTED', 'ADDED', 'PURCHASED', 'UNAVAILABLE']
+          && request.resource.data.ts == request.time;
+        allow delete: if false;
+      }
+
+      // Each phone's push token. Only that phone (and the server relay, which bypasses rules) can see it.
+      match /tokens/{uid} {
+        allow read, write: if isMember(gid) && request.auth.uid == uid;
+      }
+    }
+  }
+}

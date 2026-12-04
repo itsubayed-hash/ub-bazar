@@ -28,14 +28,15 @@ object Categories {
     }
 }
 
-/** A traditional local quantity. The poya size can become a setting later (Phase 3). */
+/** Default size of one পোয়া: 250 grams, written as 250 "milli-kg". Users can change it in Settings. */
 const val DEFAULT_POYA_MILLI_KG = 250L
 
 data class QuantityPreset(val milli: Long, val unit: String)
 
-val QuantityPresets = listOf(
-    QuantityPreset(DEFAULT_POYA_MILLI_KG, Units.KG), // ১ পোয়া
-    QuantityPreset(500L, Units.KG),                   // আধা কেজি
+/** Quick quantity buttons in the item editor. The first one follows the configured পোয়া size. */
+fun quantityPresets(poyaMilli: Long = DEFAULT_POYA_MILLI_KG): List<QuantityPreset> = listOf(
+    QuantityPreset(poyaMilli, Units.KG), // ১ পোয়া
+    QuantityPreset(500L, Units.KG),       // আধা কেজি
     QuantityPreset(1000L, Units.KG),
     QuantityPreset(2000L, Units.KG),
     QuantityPreset(3000L, Units.KG),
@@ -43,9 +44,9 @@ val QuantityPresets = listOf(
 )
 
 /** 250 কেজি-unit -> "১ পোয়া", 500 -> "আধা কেজি", 2000 -> "২ কেজি", 1500 -> "১.৫ কেজি". */
-fun formatQuantity(milli: Long, unit: String, poyaMilliKg: Long = DEFAULT_POYA_MILLI_KG): String {
+fun formatQuantity(milli: Long, unit: String, poyaMilli: Long = DEFAULT_POYA_MILLI_KG): String {
     if (unit == Units.KG) {
-        if (milli == poyaMilliKg) return "১ পোয়া"
+        if (milli == poyaMilli) return "১ পোয়া"
         if (milli == 500L) return "আধা কেজি"
     }
     return Money.plainQuantity(milli).toBanglaDigits() + " " + unit

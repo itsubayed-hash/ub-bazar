@@ -13,6 +13,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
@@ -44,12 +50,18 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     ui: MainUi,
     onStartShopping: () -> Unit,
     onAddItem: () -> Unit,
-    onSetBudget: (Long) -> Unit
+    onSetBudget: (Long) -> Unit,
+    onSettings: () -> Unit,
+    onCatalog: () -> Unit,
+    onQuickAdd: (com.ub.bazar.data.FavoriteEntity) -> Unit,
+    onRemoveFavorite: (String) -> Unit,
+    onQuickReminder: () -> Unit
 ) {
     var showBudgetDialog by remember { mutableStateOf(false) }
     val totals = ui.totals
@@ -75,8 +87,15 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text(greeting, style = MaterialTheme.typography.headlineMedium)
-            Text(dateText, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(greeting, style = MaterialTheme.typography.headlineMedium)
+                    Text(dateText, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                androidx.compose.material3.IconButton(onClick = onSettings, modifier = Modifier.size(56.dp)) {
+                    Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings_title), modifier = Modifier.size(30.dp))
+                }
+            }
         }
 
         // Today's status
@@ -209,6 +228,40 @@ fun HomeScreen(
             }
         }
 
+        // Favorites: one tap adds the item to today's list.
+        item {
+            UbCard(modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.favorites_title), style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(8.dp))
+                if (ui.favorites.isEmpty()) {
+                    Text(stringResource(R.string.favorites_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    androidx.compose.foundation.layout.FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ui.favorites.forEach { f ->
+                            androidx.compose.material3.AssistChip(
+                                onClick = { onQuickAdd(f) },
+                                label = { Text(f.name, style = MaterialTheme.typography.bodyLarge) },
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            BigButton(
+                text = stringResource(R.string.quick_reminder_button, ui.settings.quickDelayMinutes.toBn()),
+                onClick = onQuickReminder,
+                primary = false,
+                icon = Icons.Filled.Notifications
+            )
+        }
+        item {
+            BigButton(text = stringResource(R.string.catalog_title), onClick = onCatalog, primary = false, icon = Icons.AutoMirrored.Filled.List)
+        }
         item {
             BigButton(
                 text = stringResource(R.string.action_start_shopping),

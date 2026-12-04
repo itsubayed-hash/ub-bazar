@@ -1,0 +1,18 @@
+{
+  "_comment": "EXAMPLE ONLY, all values are placeholders. Download the real file from your own Firebase console and save it as app/google-services.json (that name is git-ignored). Never commit it.",
+  "project_info": {
+    "project_number": "000000000000",
+    "project_id": "your-project-id",
+    "storage_bucket": "your-project-id.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+        "android_client_info": { "package_name": "com.ub.bazar" }
+      },
+      "api_key": [ { "current_key": "YOUR_API_KEY_FROM_FIREBASE_CONSOLE" } ]
+    }
+  ],
+  "configuration_version": "1"
+}

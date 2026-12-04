@@ -3,6 +3,8 @@ package com.ub.bazar.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -44,10 +46,33 @@ private val UbTypography = Typography(
     labelMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
 )
 
+private val UbLightColors = lightColorScheme(
+    primary = Color(0xFF5B3FD6),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFE6E0FF),
+    onPrimaryContainer = Color(0xFF1A1033),
+    secondary = Color(0xFF0B63B8),
+    tertiary = Color(0xFF1E8E4A),
+    background = Color(0xFFF5F6FB),
+    onBackground = Color(0xFF14172A),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF14172A),
+    surfaceVariant = Color(0xFFE7E9F5),
+    onSurfaceVariant = Color(0xFF444A66),
+    outline = Color(0xFF7A819F),
+    error = Color(0xFFB3261E)
+)
+
+/** [mode] is one of ThemeMode.DARK / LIGHT / SYSTEM. */
 @Composable
-fun UbBazarTheme(content: @Composable () -> Unit) {
+fun UbBazarTheme(mode: String = "dark", content: @Composable () -> Unit) {
+    val dark = when (mode) {
+        "light" -> false
+        "system" -> isSystemInDarkTheme()
+        else -> true
+    }
     MaterialTheme(
-        colorScheme = UbColors,
+        colorScheme = if (dark) UbColors else UbLightColors,
         typography = UbTypography,
         content = content
     )

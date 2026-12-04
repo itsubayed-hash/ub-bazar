@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -61,8 +62,11 @@ fun ListScreen(
     onAdd: () -> Unit,
     onEdit: (ShoppingItemEntity) -> Unit,
     onToggle: (ShoppingItemEntity) -> Unit,
-    onFinish: () -> Unit
+    onFinish: (String) -> Unit,
+    onShop: () -> Unit,
+    onStar: (ShoppingItemEntity) -> Unit
 ) {
+    var finishNote by rememberSaveable { mutableStateOf("") }
     var query by rememberSaveable { mutableStateOf("") }
     var confirmFinish by remember { mutableStateOf(false) }
     val totals = ui.totals
@@ -200,7 +204,7 @@ fun ListScreen(
             pendingGroups.forEach { (category, list) ->
                 item(key = "header_$category") { SectionHeader(category) }
                 items(list, key = { it.id }) { item ->
-                    ItemRow(item = item, onToggle = { onToggle(item) }, onEdit = { onEdit(item) })
+                    ItemRow(item = item, poya = ui.settings.poyaMilli, onToggle = { onToggle(item) }, onEdit = { onEdit(item) }, onStar = { onStar(item) })
                 }
             }
 
@@ -209,10 +213,15 @@ fun ListScreen(
                     SectionHeader(stringResource(R.string.list_purchased_header, bought.size.toBn()))
                 }
                 items(bought, key = { it.id }) { item ->
-                    ItemRow(item = item, onToggle = { onToggle(item) }, onEdit = { onEdit(item) })
+                    ItemRow(item = item, poya = ui.settings.poyaMilli, onToggle = { onToggle(item) }, onEdit = { onEdit(item) }, onStar = { onStar(item) })
                 }
             }
 
+            if (ui.items.any { !it.purchased }) {
+                item(key = "shop_mode") {
+                    BigButton(text = stringResource(R.string.shop_mode_start), onClick = onShop, icon = Icons.Filled.Check)
+                }
+            }
             if (ui.items.isNotEmpty()) {
                 item(key = "finish") {
                     Spacer(Modifier.height(8.dp))
@@ -242,11 +251,21 @@ fun ListScreen(
             onDismissRequest = { confirmFinish = false },
             containerColor = MaterialTheme.colorScheme.surface,
             title = { Text(stringResource(R.string.finish_confirm_title)) },
-            text = { Text(stringResource(R.string.finish_confirm_body)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.finish_confirm_body))
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = finishNote, onValueChange = { finishNote = it.take(200) },
+                        label = { Text(stringResource(R.string.history_note)) }, modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     confirmFinish = false
-                    onFinish()
+                    onFinish(finishNote)
+                    finishNote = ""
                 }) { Text(stringResource(R.string.finish_confirm_yes)) }
             },
             dismissButton = {
@@ -267,7 +286,7 @@ private fun SectionHeader(text: String) {
 }
 
 @Composable
-private fun ItemRow(item: ShoppingItemEntity, onToggle: () -> Unit, onEdit: () -> Unit) {
+private fun ItemRow(item: ShoppingItemEntity, poya: Long, onToggle: () -> Unit, onEdit: () -> Unit, onStar: () -> Unit) {
     val unitPrice = if (item.purchased) item.actualUnitPricePoisha ?: item.estUnitPricePoisha else item.estUnitPricePoisha
     val total = if (item.purchased) item.actualTotal() else item.estimatedTotal()
     val dimmed = if (item.purchased) 0.6f else 1f
@@ -294,7 +313,7 @@ private fun ItemRow(item: ShoppingItemEntity, onToggle: () -> Unit, onEdit: () -
                     textDecoration = if (item.purchased) TextDecoration.LineThrough else null
                 )
                 Text(
-                    text = formatQuantity(item.quantityMilli, item.unit),
+                    text = formatQuantity(item.quantityMilli, item.unit, poya),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -305,6 +324,9 @@ private fun ItemRow(item: ShoppingItemEntity, onToggle: () -> Unit, onEdit: () -
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+            androidx.compose.material3.IconButton(onClick = onStar, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Filled.Star, contentDescription = stringResource(R.string.cd_favorite))
             }
             Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(end = 8.dp)) {
                 Text(
